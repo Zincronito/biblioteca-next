@@ -16,7 +16,6 @@ test('Debe realizar el ciclo completo: Crear, Editar y Eliminar', async ({ page 
   
   await page.goto('http://localhost:3000/libros/nuevo');
   
-  // Usamos fill directamente pero con una espera previa
   const tituloInput = page.locator('input[name="titulo"]');
   await tituloInput.waitFor({ state: 'visible' });
   
@@ -29,20 +28,16 @@ test('Debe realizar el ciclo completo: Crear, Editar y Eliminar', async ({ page 
   await page.click('button[type="submit"]'); 
   await expect(page).toHaveURL('http://localhost:3000/libros', { timeout: 15000 });
 
-  // 2. UPDATE - Aquí es donde Webkit se pierde
-  // Esperamos a que aparezca el botón y le damos click
+  // 2. UPDATE 
   const btnEditar = page.locator('text=Editar').first();
   await btnEditar.click();
   
-  // PASO CRÍTICO PARA WEBKIT:
-  // En lugar de solo esperar la URL, esperamos a que el navegador esté "quieto"
   await page.waitForLoadState('networkidle');
   await expect(page).toHaveURL(/.*\/editar\/.*/);
 
   const inputEdit = page.locator('input[name="titulo"]');
-  // Forzamos a que Playwright espere a que el input sea "Editable" (no solo visible)
   await inputEdit.waitFor({ state: 'attached' });
-  await inputEdit.click(); // Un click extra ayuda a despertar el foco en Webkit
+  await inputEdit.click(); 
   await inputEdit.fill('Libro Actualizado');
   
   await page.click('button[type="submit"]');
